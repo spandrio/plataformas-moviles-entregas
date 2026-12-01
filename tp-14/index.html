@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lista de Contactos - DOM y JavaScript</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container my-1 my-sm-2 my-md-4 my-lg-5">
+        <h1>Lista de Contactos</h1>
+        <div class="card">
+            <div class="card-body">
+                <h2>Contactos</h2>
+                <div class="row mb-3 align-items-center">
+                    <div class="col-12 col-sm-6">
+                        <label for="select-orden" class="form-label">Ordenar por</label>
+                        <select id="select-orden" class="form-select">
+                            <option value="apellido">Apellido</option>
+                            <option value="nombre">Nombre</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-sm-6 mt-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="check-favoritos">
+                            <label class="form-check-label" for="check-favoritos">Ver solo favoritos</label>
+                        </div>
+                    </div>
+                </div>
+                <ul id="lista-contactos"></ul>
+                <hr class="hr">
+                <h2>Nuevo Contacto</h2>
+                <form id="form-contacto">
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control" name="nombre" id="input-nombre" placeholder="Nombre" aria-label="Nombre">
+                        <input type="text" class="form-control" name="apellido" id="input-apellido" placeholder="Apellido" aria-label="Apellido">
+                        <input type="tel" class="form-control" name="telefono" id="input-telefono" placeholder="Teléfono" aria-label="Teléfono">
+                    </div>
+                    <button class="btn btn-primary" type="submit">Agregar Contacto</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let contactos = [
+            {
+                nombre: 'Juan',
+                apellido: 'Perez',
+                telefono: '11 1234-5678',
+                favorito: false,
+            },
+        ];
+
+        const selectOrden = document.getElementById('select-orden');
+        const checkFavoritos = document.getElementById('check-favoritos');
+
+        /**
+         * agregarContacto()
+         * esta función se va a llamar cuando el usuario envía el formulario con el nuevo contacto para agregar.
+         */
+        function agregarContacto(nombre, apellido, telefono) {
+            if (nombre.trim() === "" && apellido.trim() === "") return;
+
+            contactos.push({
+                nombre: nombre.trim(),
+                apellido: apellido.trim(),
+                telefono: telefono.trim(),
+                favorito: false,
+            });
+            mostrarListado();
+        }
+
+        function crearItemContacto(contacto) {
+            const item = document.createElement('li');
+            item.className = 'mb-2';
+
+            const texto = document.createElement('span');
+            texto.className = 'me-2';
+            texto.textContent = `${contacto.apellido}, ${contacto.nombre} - Tel: ${contacto.telefono || 'sin teléfono'}`;
+
+            const botonFavorito = document.createElement('button');
+            botonFavorito.type = 'button';
+            botonFavorito.className = `btn btn-sm ${contacto.favorito ? 'btn-warning' : 'btn-outline-warning'}`;
+            botonFavorito.textContent = contacto.favorito ? '★ Favorito' : '☆ Marcar favorito';
+            botonFavorito.addEventListener('click', () => {
+                contacto.favorito = !contacto.favorito;
+                mostrarListado();
+            });
+
+            item.append(texto, botonFavorito);
+            return item;
+        }
+
+        /**
+         * mostrarListado()
+         * esta función se encarga de mostrar en el DOM la lista de todos los contactos guardados en la variable global contactos.
+         */
+        function mostrarListado() {
+            const campo = selectOrden.value;
+
+            // filter devuelve una copia, así sort no cambia el orden de la variable global
+            const visibles = contactos
+                .filter(contacto => !checkFavoritos.checked || contacto.favorito)
+                .sort((a, b) => a[campo].localeCompare(b[campo], 'es'));
+
+            document.getElementById('lista-contactos').replaceChildren(...visibles.map(crearItemContacto));
+        }
+
+        function handlerFormulario(e) {
+            e.preventDefault();
+            const inputNombre = e.target.querySelector('#input-nombre');
+            const inputApellido = e.target.querySelector('#input-apellido');
+            const inputTelefono = e.target.querySelector('#input-telefono');
+            const nombre = inputNombre.value;
+            const apellido = inputApellido.value;
+            const telefono = inputTelefono.value;
+            inputNombre.value = "";
+            inputApellido.value = "";
+            inputTelefono.value = "";
+            agregarContacto(nombre, apellido, telefono);
+        }
+        document.querySelector('form').addEventListener('submit', handlerFormulario);
+
+        selectOrden.addEventListener('change', mostrarListado);
+        checkFavoritos.addEventListener('change', mostrarListado);
+
+        mostrarListado();
+    </script>
+</body>
+</html>
