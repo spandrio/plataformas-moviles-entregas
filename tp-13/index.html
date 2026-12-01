@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lista de Compras - DOM y JavaScript</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container my-1 my-sm-2 my-md-4 my-lg-5">
+        <h1>Lista de Compras</h1>
+        <div class="card">
+            <div class="card-body">
+                <h2>Listado de Productos</h2>
+                <ul id="lista-productos">
+                    <li>Pan</li>
+                </ul>
+                <button id="btn-ordenar" type="button" class="btn btn-secondary">Ordenar A-Z</button>
+                <button id="btn-limpiar" type="button" class="btn btn-danger">Limpiar Lista</button>
+                <hr class="hr">
+                <h2>Agregar Producto</h2>
+                <form id="form-producto">
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control" aria-label="Nombre del Producto">
+                        <button class="btn btn-primary" type="submit">Agregar Producto</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const lista = document.getElementById('lista-productos');
+
+        // Crea el <li> de un producto con su botón para eliminarlo
+        function crearProducto(nombreProducto) {
+            const item = document.createElement('li');
+            item.className = 'mb-2';
+
+            const nombre = document.createElement('span');
+            nombre.className = 'nombre-producto me-2';
+            nombre.textContent = nombreProducto;
+
+            const botonEliminar = document.createElement('button');
+            botonEliminar.type = 'button';
+            botonEliminar.className = 'btn btn-sm btn-outline-danger';
+            botonEliminar.textContent = 'Eliminar';
+            botonEliminar.addEventListener('click', () => item.remove());
+
+            item.append(nombre, botonEliminar);
+            return item;
+        }
+
+        /**
+         * agregarProducto()
+         * esta función se va a llamar cuando el usuario envía el formulario con el nombre del producto para agregar.
+         */
+        function agregarProducto(nombreProducto) {
+            const nombre = nombreProducto.trim();
+            if (nombre === "") return;
+            lista.append(crearProducto(nombre));
+        }
+
+        function limpiarLista() {
+            lista.replaceChildren();
+        }
+
+        function ordenarLista() {
+            const nombreDe = item => item.querySelector('.nombre-producto').textContent;
+            const ordenados = [...lista.children].sort((a, b) => nombreDe(a).localeCompare(nombreDe(b), 'es'));
+            // append mueve los elementos que ya existen, no los duplica
+            lista.append(...ordenados);
+        }
+
+        function handlerFormulario(evento) {
+            evento.preventDefault();
+            const input = evento.target.querySelector('input');
+            const nombreProducto = input.value;
+            input.value = "";
+            agregarProducto(nombreProducto);
+        }
+        document.querySelector('form').addEventListener('submit', handlerFormulario);
+
+        document.getElementById('btn-ordenar').addEventListener('click', ordenarLista);
+        document.getElementById('btn-limpiar').addEventListener('click', limpiarLista);
+
+        // Los productos que ya vienen en el HTML también necesitan su botón
+        lista.querySelectorAll('li').forEach(item => item.replaceWith(crearProducto(item.textContent.trim())));
+    </script>
+</body>
+</html>
